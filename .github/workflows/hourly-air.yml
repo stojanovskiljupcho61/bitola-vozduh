@@ -38,10 +38,6 @@ jobs:
       - name: Refresh archive (partial source failures are recorded)
         if: steps.guard.outputs.run == 'true'
         run: node sync/update.mjs
-      - name: Generate beta forecast
-        if: steps.guard.outputs.run == 'true'
-        continue-on-error: true
-        run: node sync/forecast.mjs
       - name: Recover historical months (bounded, independent)
         if: steps.guard.outputs.run == 'true'
         continue-on-error: true

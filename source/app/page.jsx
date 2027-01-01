@@ -7,8 +7,7 @@ import {healthFB} from './health'
 import {sourceData,dailyPending} from './sources'
 import {MapPanel,Entry} from './sensors'
 import {localRecords,localSave,localRemove,asset} from './local'
-import Forecast from './forecast'
-const nav=['Преглед','Споредба','Мапа','Анализи','Прогноза (бета)']
+const nav=['Преглед','Споредба','Мапа','Анализи']
 const modes=['Ден','Недела','Месец']
 const icons=[LayoutDashboard,ChartNoAxesCombined,Map,Files,CloudSun]
 const rawArchive='https://raw.githubusercontent.com/stojanovskiljupcho61/bitola-vozduh/main/archive/'
@@ -112,7 +111,7 @@ export default function Page(){
  return <><header><div className="shell head"><button className="brand" onClick={()=>{navigate(0);newDay(max)}}><Wind/><span>Воздух <em>Битола</em></span></button>
  <nav>{nav.map((x,i)=>{const Icon=icons[i];return <button key={x} aria-current={screen===i?'page':undefined} onClick={()=>navigate(i)}><Icon/>{x}</button>})}</nav><button className="primary entry" onClick={open}><Plus/>Внеси мерење</button></div></header>
  <main className="shell">
- <section className="hero"><div className="eyebrow"><MapPin/>Битола, Северна Македонија</div><h1>{['Квалитет на воздухот','Споредба на периоди','Мапа на станици','Анализи на квалитетот на воздухот','Прогноза (бета)'][screen]}</h1>
+ <section className="hero"><div className="eyebrow"><MapPin/>Битола, Северна Македонија</div><h1>{['Квалитет на воздухот','Споредба на периоди','Мапа на станици','Анализи на квалитетот на воздухот'][screen]}</h1>
  <div className="flex">{screen!==4&&<DateBox day={end} max={max} onChange={newDay}/>}<button className="reset" disabled={busy} onClick={()=>reload(x=>x+1)} title="Освежи податоци" aria-label="Освежи податоци"><RefreshCw className={busy?'spin':''}/></button></div></section>
  {screen!==4&&!busy&&issue&&<div role="status" className="notice">Нема нова потврда за следните податоци — {issue}. Каде што има записи, се користат последните достапни архивирани податоци. <button className="link" onClick={()=>reload(v=>v+1)}>Обиди се повторно</button></div>}
  {(screen===1||screen===3)&&<div className="card row wrap control"><Tabs options={modes} value={mode} set={v=>{change(v);second('')}}/>{mode>0&&<div><b>{a.range}</b><br/><small>{mode===1?'Седум дена до избраниот датум':'Од почетокот на избраниот месец'}</small></div>}{screen===1&&<div><div className="flex wrap"><strong>Спореди со</strong><DateBox day={d2} max={max} onChange={second}/></div>{mode>0&&<small>{b.range}</small>}</div>}</div>}
@@ -125,7 +124,6 @@ export default function Page(){
  {screen===1&&<><Compare data={data} a={a} b={b} mode={mode}/><Notice/></>}
  {screen===2&&<><MapPanel records={records.filter(v=>v.day===end)} a={a} open={open} remove={remove} error={error}/><Notice/></>}
  {screen===3&&<><Report key={mode+a.range} a={a} mode={mode}/><Health a={a} mode={mode}/><Notice/><Meteo a={a}/><Limits data={data} days={days}/></>}
- {screen===4&&<Forecast load={archiveJSON} tick={tick}/>}
  <SyncStatus meta={metas.find(m=>m.month===end.slice(0,7))} sync={sync}/><footer><div className="row wrap"><strong>Извори и методологија</strong><span>{busy?'Се проверуваат изворите…':at?'Проверка на изворите · '+date(at.slice(0,10))+' '+at.slice(-5):'Нема потврда за ажурирање'}</span></div>
  <p><a href="https://air.moepp.gov.mk/Pages/DataOverview" target="_blank">МЖСПП</a> · <a href="https://air.moepp.gov.mk/Pages/StationsDetail/38" target="_blank">Битола 1</a> · <a href="https://air.moepp.gov.mk/Pages/StationsDetail/39" target="_blank">Битола 2</a> · <a href="https://air.moepp.gov.mk/StaticSites/limit_target_values" target="_blank">Гранични вредности</a> · <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a></p>
  <p>{storedAt?'Последно трајно зачувување на податоците: '+new Date(storedAt).toLocaleString('mk-MK',{timeZone:'Europe/Skopje'}):'Архивата се проверува при отворање и на секои 15 минути; последното трајно зачувување не е потврдено.'}</p><p>Дневните средини се преземаат од МЖСПП. Часовните ознаки на порталот се толкуваат како крај на интервалот, во локално време за Битола. При промена на часовникот, повторениот час може да се прикаже еднаш. Податоците се прелиминарни. Цртичката означува недостапен податок. Просеците од делумни серии не се користат за оценување на дневната граница. Податоците се проверуваат при отворање и на секои 15 минути додека страницата е отворена. При недостапен извор може да се прикажат претходно архивирани мерења. Трајната архива се обновува од официјалните извори; моделските метеоролошки податоци се означени одделно.</p></footer></main>

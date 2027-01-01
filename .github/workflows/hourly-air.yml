@@ -2,6 +2,7 @@ name: Hourly air data archive
 on:
   schedule:
     - cron: '17 * * * *'
+    - cron: '47 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,17 +26,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check whether backup cycle needs to run
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: node sync/backup.mjs
       - name: Test collection and fallback
+        if: steps.guard.outputs.run == 'true'
         run: node --test sync/*.test.mjs
       - name: Refresh archive (partial source failures are recorded)
+        if: steps.guard.outputs.run == 'true'
         run: node sync/update.mjs
       - name: Generate beta forecast
+        if: steps.guard.outputs.run == 'true'
         continue-on-error: true
         run: node sync/forecast.mjs
       - name: Recover historical months (bounded, independent)
+        if: steps.guard.outputs.run == 'true'
         continue-on-error: true
         run: node sync/backfill.mjs
       - name: Save archive with bounded push retries
+        if: steps.guard.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail

@@ -2,7 +2,7 @@ name: Hourly air data archive
 on:
   schedule:
     - cron: '17 * * * *'
-    - cron: '47 * * * *'
+    - cron: '30 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

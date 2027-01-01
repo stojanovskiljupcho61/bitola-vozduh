@@ -16,3 +16,27 @@
 .sync-status p{margin:9px 0 12px}.sync-status details{margin:12px 0}.sync-label{font-size:.86rem;color:#087b69;font-weight:700}.sync-label.warning{color:#a65500}
 @media(min-width:901px){nav{gap:clamp(12px,1.5vw,25px)}nav button{white-space:nowrap;font-size:.9rem}}
 .forecast-intro{border-left:4px solid #d99b36}
+/* Forecast: explicitly contain Recharts' globally absolute responsive wrapper. */
+.forecast-panel{display:grid;gap:var(--gap);min-width:0;max-width:100%}
+.forecast-panel .card{min-width:0;overflow:hidden}
+.forecast-plot{position:relative;width:100%;min-width:0;isolation:isolate;margin-top:12px;overflow:hidden}
+.forecast-main-plot{height:350px}.forecast-history-plot{height:300px}
+.forecast-plot .recharts-responsive-container{position:absolute;inset:0;width:100%;height:100%}
+.forecast-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.forecast-metric{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #e1e8f0;border-top:3px solid var(--model-color);border-radius:10px;background:#f8fafc;min-width:0}
+.forecast-metric>span{font-size:.8rem;color:#52687b;font-weight:700;line-height:1.3}
+.forecast-metric strong{font-size:1.45rem;line-height:1.2;color:#122c46;font-variant-numeric:tabular-nums;white-space:normal}
+.forecast-metric strong small{font-size:.73rem;font-weight:400;white-space:nowrap}
+.forecast-chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.forecast-chart-head label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:.84rem;color:#536c84}
+.forecast-details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.forecast-details>summary{padding:4px 0;line-height:1.4}
+.forecast-section-details{margin:0;border:0;padding:0}.forecast-section-details>summary{font-size:1.12rem;color:#122c46;letter-spacing:-.02em}
+.forecast-panel .scroll{max-width:100%;overscroll-behavior-inline:contain}
+.forecast-hourly table{min-width:1120px}.forecast-hourly td:first-child{white-space:nowrap}
+.forecast-panel table th,.forecast-panel table td{padding:10px 12px;vertical-align:top;line-height:1.5}
+.forecast-panel th{white-space:normal}
+.forecast-risk{display:inline-block;font-size:.77rem;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap;background:#eef2f6;color:#586674}
+.risk-very_high{background:#fee6de;color:#a33724}.risk-high{background:#fff0d8;color:#9b5700}.risk-moderate{background:#f7f2db;color:#756017}.risk-lower{background:#e1f4e9;color:#176e47}
+@media(max-width:950px){.forecast-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.forecast-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.forecast-main-plot{height:310px}.forecast-history-plot{height:265px}.forecast-metric{padding:10px}.forecast-metric strong{font-size:1.23rem}.forecast-panel .card>.row{align-items:flex-start}.forecast-panel .row .flex{width:100%;gap:6px}.forecast-panel .row .flex button{flex:1;padding:0 8px;font-size:.77rem;min-height:42px}.forecast-panel .scroll table{min-width:550px}.forecast-panel .forecast-hourly table{min-width:1120px}.forecast-panel .forecast-section-details .scroll table{min-width:0}.forecast-panel .forecast-section-details .scroll td{overflow-wrap:anywhere}.forecast-panel .forecast-section-details .scroll td:first-child{width:90px}}

@@ -2,7 +2,7 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {Wind,LayoutDashboard,ChartNoAxesCombined,Map,Files,Plus,MapPin,RefreshCw,FileDown,Copy,Check,CalendarDays,Activity,CloudSun,Download,Info} from 'lucide-react'
 import {today,add,pretty,date,fmt,alarm,period,previous,analyse,particles,labels,units,note,analysisTitle} from './analysis'
-import {Station,Weather,Notice,Meteo,Hourly,Limits,PMChart,Insight,DateBox,Tabs,Health} from './views'
+import {Station,Weather,Notice,Meteo,Hourly,Limits,PMChart,Insight,DateBox,Tabs,Health,CurrentHealth} from './views'
 import {healthFB} from './health'
 import {sourceData,dailyPending} from './sources'
 import {MapPanel,Entry} from './sensors'
@@ -95,7 +95,7 @@ export default function Page(){
  const d2=other||previous(end,periodMode)
  const days=period(end,periodMode),days2=period(d2,periodMode)
  const week=period(end,1)
- const all=[...(screen===0?week:days),...(screen===1?days2:[])]
+ const all=[...(screen===0?week:days),...(screen===1?days2:[]),...(screen===0?[max,add(max,-1)]:[])]
  const months=[...new Set([...all,...all.map(d=>add(d,-1))].map(x=>x.slice(0,7)).filter(m=>m>='2004-01'))].sort().join(',')
  const {data,busy,issue,at,storedAt,metas,sync}=useSeries(months,tick)
  const a=analyse(data,days),b=analyse(data,days2)
@@ -118,8 +118,9 @@ export default function Page(){
  {(screen===1||screen===3)&&<div className="card row wrap control"><Tabs options={modes} value={mode} set={v=>{change(v);second('')}}/>{mode>0&&<div><b>{a.range}</b><br/><small>{mode===1?'Седум дена до избраниот датум':'Од почетокот на избраниот месец'}</small></div>}{screen===1&&<div><div className="flex wrap"><strong>Спореди со</strong><DateBox day={d2} max={max} onChange={second}/></div>{mode>0&&<small>{b.range}</small>}</div>}</div>}
  {screen===0&&<>
  <div className="trio"><Station a={a} s={0} status={alarm(data,end,0)}/><Station a={a} s={1} status={alarm(data,end,2)}/><Weather a={a} open={meteo}/></div>
+ <CurrentHealth data={data} busy={busy}/>
  <div className="pair"><PMChart a={a}/><Insight a={a} open={()=>navigate(3)}/></div>
- <Health a={a} mode={0}/><Notice/><Meteo a={a}/><Hourly a={a}/>
+ {end!==max&&<Health a={a} mode={0}/>}<Notice/><Meteo a={a}/><Hourly a={a}/>
  <PMChart a={analyse(data,week)} day={false} title="Дневни средини · 7 дена"/><Limits data={data} days={week}/></>}
  {screen===1&&<><Compare data={data} a={a} b={b} mode={mode}/><Notice/></>}
  {screen===2&&<><MapPanel records={records.filter(v=>v.day===end)} a={a} open={open} remove={remove} error={error}/><Notice/></>}

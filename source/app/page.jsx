@@ -11,11 +11,17 @@ const nav=['Преглед','Споредба','Мапа','Анализи']
 const modes=['Ден','Недела','Месец']
 const icons=[LayoutDashboard,ChartNoAxesCombined,Map,Files,CloudSun]
 const rawArchive='https://raw.githubusercontent.com/stojanovskiljupcho61/bitola-vozduh/main/archive/'
-const get=async(url,opts)=>{let r=await fetch(url,{signal:AbortSignal.timeout(8000),...opts});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+const get=async(url,opts)=>{
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000)
+ try{const r=await fetch(url,{signal:controller.signal,...opts});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}
+}
 async function archiveJSON(file){
- const key=Math.floor(Date.now()/60000),url=rawArchive+file+'?v='+key
- for(let i=0;i<2;i++){try{return await get(url,{cache:'no-store'})}catch(e){if(e.message==='HTTP 404')break}}
- return get(asset('archive/'+file),{cache:'no-store'}).catch(()=>null)
+ const key=Date.now()+'-'+Math.random().toString(36).slice(2),q='?v='+key
+ const [raw,pages]=await Promise.all([rawArchive+file+q,asset('archive/'+file)+q].map(u=>get(u,{cache:'no-store'}).catch(()=>null)))
+ if(!raw)return pages
+ if(!pages)return raw
+ if(/^\d{4}-\d{2}\.json$/.test(file))return mergeRows(pages,raw)
+ return Date.parse(pages.checkedAt)>Date.parse(raw.checkedAt)?pages:raw
 }
 const mergeCells=(newer,older,n)=>Array.from({length:n},(_,i)=>Number.isFinite(newer?.[i])?newer[i]:Number.isFinite(older?.[i])?older[i]:null)
 const mergeDay=(old,v)=>({
@@ -75,9 +81,12 @@ export default function Page(){
  const [now,update]=useState(''),[day,pick]=useState(''),[screen,go]=useState(0),[mode,change]=useState(0),[other,second]=useState(''),[entry,show]=useState(false),[records,store]=useState([]),[error,warn]=useState(''),[tick,reload]=useState(0)
  useEffect(()=>{
   let last=today();function check(){const current=today();update(current);if(current!==last){const prior=last;pick(v=>v===prior?current:v);last=current}}
-  check();const id=setInterval(()=>{check();reload(x=>x+1)},900000)
+  check();let lastRefresh=Date.now()
+  const refresh=()=>{if(document.visibilityState==='hidden'||Date.now()-lastRefresh<3000)return;lastRefresh=Date.now();check();reload(x=>x+1)}
+  const id=setInterval(refresh,120000)
+  document.addEventListener('visibilitychange',refresh);window.addEventListener('focus',refresh);window.addEventListener('pageshow',refresh);window.addEventListener('online',refresh)
   store(localRecords())
-  return ()=>clearInterval(id)
+  return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('focus',refresh);window.removeEventListener('pageshow',refresh);window.removeEventListener('online',refresh)}
  },[])
  const max=now||today(),end=day||(screen===0||screen===2?max:add(max,-1)),periodMode=screen===1||screen===3?mode:0
  const d2=other||previous(end,periodMode)
@@ -115,6 +124,6 @@ export default function Page(){
  {screen===3&&<><Report key={mode+a.range} a={a} mode={mode}/><Health a={a} mode={mode}/><Notice/><Meteo a={a}/><Limits data={data} days={days}/></>}
  <SyncStatus meta={metas.find(m=>m.month===end.slice(0,7))} sync={sync}/><footer><div className="row wrap"><strong>Извори и методологија</strong><span>{busy?'Се проверуваат изворите…':at?'Проверка на изворите · '+date(at.slice(0,10))+' '+at.slice(-5):'Нема потврда за ажурирање'}</span></div>
  <p><a href="https://air.moepp.gov.mk/Pages/DataOverview" target="_blank">МЖСПП</a> · <a href="https://air.moepp.gov.mk/Pages/StationsDetail/38" target="_blank">Битола 1</a> · <a href="https://air.moepp.gov.mk/Pages/StationsDetail/39" target="_blank">Битола 2</a> · <a href="https://air.moepp.gov.mk/StaticSites/limit_target_values" target="_blank">Гранични вредности</a> · <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a></p>
- <p>{storedAt?'Последно трајно зачувување на податоците: '+new Date(storedAt).toLocaleString('mk-MK',{timeZone:'Europe/Skopje'}):'Архивата се проверува при отворање и на секои 15 минути; последното трајно зачувување не е потврдено.'}</p><p>Дневните средини се преземаат од МЖСПП. Часовните ознаки на порталот се толкуваат како крај на интервалот, во локално време за Битола. При промена на часовникот, повторениот час може да се прикаже еднаш. Податоците се прелиминарни. Цртичката означува недостапен податок. Просеците од делумни серии не се користат за оценување на дневната граница. Податоците се проверуваат при отворање и на секои 15 минути додека страницата е отворена. При недостапен извор може да се прикажат претходно архивирани мерења. Трајната архива се обновува од официјалните извори; моделските метеоролошки податоци се означени одделно.</p></footer></main>
+ <p>{storedAt?'Последно трајно зачувување на податоците: '+new Date(storedAt).toLocaleString('mk-MK',{timeZone:'Europe/Skopje'}):'Архивата се проверува при отворање и на секои 2 минути; последното трајно зачувување не е потврдено.'}</p><p>Дневните средини се преземаат од МЖСПП. Часовните ознаки на порталот се толкуваат како крај на интервалот, во локално време за Битола. При промена на часовникот, повторениот час може да се прикаже еднаш. Податоците се прелиминарни. Цртичката означува недостапен податок. Просеците од делумни серии не се користат за оценување на дневната граница. Податоците се проверуваат при отворање и на секои 2 минути додека страницата е видлива и при враќање на неа. При недостапен извор може да се прикажат претходно архивирани мерења. Трајната архива се обновува од официјалните извори; моделските метеоролошки податоци се означени одделно.</p></footer></main>
  {entry&&<Entry day={end} close={()=>show(false)} save={save} records={records}/>}</>
 }

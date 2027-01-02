@@ -11,7 +11,8 @@ test('public analyses remain readable without PDF or Word downloads',()=>{
  const bundle=read(src)
  assert.doesNotMatch(html,/reports\/direct/)
  assert.doesNotMatch(bundle,/Извези PDF|Word \(\.docx\)/)
- assert.match(bundle,/Копирај текст/)
+ assert.doesNotMatch(bundle,/Објава за Facebook|Копирај текст/)
+ assert.match(bundle,/Дневна анализа/)
  const map=bundle.match(/leaflet-src-[\w-]+\.js/)?.[0]
  assert.ok(map)
  assert.ok(read('assets/'+map).includes('from"./'+entry+'"'))

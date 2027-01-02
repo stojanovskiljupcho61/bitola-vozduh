@@ -65,19 +65,8 @@ function SyncStatus({meta,sync}){
  <small><a href={rawArchive+'sync-status.json'} target="_blank" rel="noreferrer">Евиденција на синхронизацијата (JSON)</a></small></article>
 }
 function Report({a,mode}){
- const [msg,set]=useState(''),[busy,wait]=useState(false),[file,setFile]=useState(null),ref=useRef()
- useEffect(()=>()=>{if(file?.url)URL.revokeObjectURL(file.url)},[file])
- async function save(type){
- wait(true);set('')
- try{const result=await (await import('./export')).download(a,type,mode);setFile(result);set('Извештајот е подготвен.')}catch(e){set(e?.message?.includes('PDF')?e.message:'Извозот не успеа. Обидете се повторно.')}finally{wait(false)}
- }
- async function copy(){
- try{await navigator.clipboard.writeText(ref.current.value);set('Текстот е копиран.')}catch{ref.current.select();set(document.execCommand('copy')?'Текстот е копиран.':'Копирајте го избраниот текст.')}
- }
- return <div className="pair"><article className="card"><div className="row wrap"><h2>{analysisTitle(mode)}</h2><small>{a.range}</small></div><p>{a.result}</p><p>{a.sum} {a.alertText} {a.peak}</p><div className="scroll"><table><thead><tr><th>Станица</th><th>Честички</th><th>Средина<br/>µg/m³</th><th>Макс. час.<br/>µg/m³</th><th>Опфат</th></tr></thead><tbody>{a.stats.map((s,i)=><tr key={i}><td>Битола {Math.floor(i/2)+1}</td><td>{particles[i%2]}</td><td>{fmt(s.avg,2)}</td><td>{fmt(s.max,2)}</td><td>{s.n}/{a.h.length} ч.</td></tr>)}</tbody></table></div>
+ return <article className="card"><div className="row wrap"><h2>{analysisTitle(mode)}</h2><small>{a.range}</small></div><p>{a.result}</p><p>{a.sum} {a.alertText} {a.peak}</p><div className="scroll"><table><thead><tr><th>Станица</th><th>Честички</th><th>Средина<br/>µg/m³</th><th>Макс. час.<br/>µg/m³</th><th>Опфат</th></tr></thead><tbody>{a.stats.map((s,i)=><tr key={i}><td>Битола {Math.floor(i/2)+1}</td><td>{particles[i%2]}</td><td>{fmt(s.avg,2)}</td><td>{fmt(s.max,2)}</td><td>{s.n}/{a.h.length} ч.</td></tr>)}</tbody></table></div>
  <p>{a.detail} {a.weather} {a.inversionText}</p></article>
- <article className="card fb"><h2>Објава за Facebook</h2><textarea aria-label="Текст за Facebook" ref={ref} defaultValue={a.fb.replace(/^Воздухот во Битола/,analysisTitle(mode))+'\n\n'+healthFB(a,mode)} key={mode+a.fb+healthFB(a,mode)}/><button className="secondary" onClick={copy}><Copy/>Копирај текст</button></article>
- {msg&&<button className="toast" onClick={()=>set('')} role="status">{msg} ×</button>}</div>
 }
 function Compare({a,b,mode,data}){
  return <><PMChart key={mode} a={a} other={b} day={mode===0}/><article className="card"><h2>Споредба на средните концентрации</h2><p className="muted">Промената е пресметана во однос на вториот период. Под секоја средина е прикажан бројот на денови со достапни дневни податоци.</p><div className="scroll"><table><thead><tr><th>Станица</th><th>Честички</th><th>{a.range}</th><th>{b.range}</th><th>Разлика (µg/m³)</th><th>Промена</th></tr></thead><tbody>{a.stats.map((s,k)=>{const t=b.stats[k],diff=s.nd&&t.nd?s.avg-t.avg:null;return <tr key={k}><td>Битола {Math.floor(k/2)+1}</td><td>{particles[k%2]}</td><td>{fmt(s.avg,2)}<br/><small>{s.nd}/{a.days.length} д.</small></td><td>{fmt(t.avg,2)}<br/><small>{t.nd}/{b.days.length} д.</small></td><td>{fmt(diff,2)}</td><td>{diff!==null&&t.avg?fmt(100*diff/t.avg,1)+' %':'—'}</td></tr>})}</tbody></table></div></article><Limits data={data} days={[...new Set([...a.days,...b.days])].sort()}/></>

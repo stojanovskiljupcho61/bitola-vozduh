@@ -14,7 +14,7 @@ export function backupNeeded(summary,status,now=new Date()){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  let run=true;
- if(process.env.EVENT_NAME==='schedule'&&process.env.EVENT_SCHEDULE==='30 * * * *'){
+ if(process.env.EVENT_NAME==='schedule'&&['20 * * * *','30 * * * *'].includes(process.env.EVENT_SCHEDULE)){
   try{
    const now=new Date(),summary=JSON.parse(await fs.readFile('archive/sync-status.json','utf8')),status=JSON.parse(await fs.readFile('archive/status-'+localClock(now).slice(0,7)+'.json','utf8'));
    run=backupNeeded(summary,status,now);
